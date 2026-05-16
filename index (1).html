@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health AI Co-Creation Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div>
+      <span id="navTitle">Health AI Platform</span>
+      <small id="navSubtitle">MediConnect</small>
+    </div>
+    <div class="nav-actions">
+      <button id="profileBtn" class="ghost-btn" onclick="showSection('profileSection')" hidden>Profile</button>
+      <button id="adminBtn" class="ghost-btn" onclick="showSection('adminSection')" hidden>Admin Panel</button>
+      <button id="logoutBtn" onclick="logout()" class="logout-btn" hidden>Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="auth" class="card login-card">
+      <h1>Welcome Back</h1>
+      <p class="subtitle">Login or register with your institutional .edu email.</p>
+
+      <div class="tabs">
+        <button id="loginTab" class="tab active" onclick="setAuthMode('login')">Login</button>
+        <button id="registerTab" class="tab" onclick="setAuthMode('register')">Register</button>
+      </div>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="example@university.edu" autocomplete="email" />
+
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Enter password" autocomplete="current-password" />
+
+      <div id="registerFields" hidden>
+        <label for="fullName">Full Name</label>
+        <input id="fullName" placeholder="Your full name" />
+
+        <label for="institution">Institution</label>
+        <input id="institution" placeholder="University / hospital" />
+      </div>
+
+      <label for="role">Role</label>
+      <select id="role">
+        <option>Engineer</option>
+        <option>Healthcare Professional</option>
+        <option>Admin</option>
+      </select>
+
+      <button id="authButton" onclick="handleAuth()">Login</button>
+      <p id="errorMsg" role="alert"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="dashboard-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p id="welcomeText" class="subtitle"></p>
+        </div>
+        <button class="btn-secondary small" onclick="showSection('createPostSection')">New Post</button>
+      </div>
+
+      <section id="createPostSection" class="card">
+        <h2 id="postFormTitle">Create New Post</h2>
+        <input type="hidden" id="editingPostId" />
+
+        <div class="grid-2">
+          <div>
+            <label for="title">Title</label>
+            <input id="title" placeholder="AI-Assisted Cardiology Diagnosis" />
+          </div>
+          <div>
+            <label for="domain">Working Domain</label>
+            <input id="domain" placeholder="Cardiology, Radiology, AI..." />
+          </div>
+          <div>
+            <label for="expertise">Required Expertise</label>
+            <input id="expertise" placeholder="Machine Learning Engineer" />
+          </div>
+          <div>
+            <label for="stage">Project Stage</label>
+            <select id="stage">
+              <option>Idea</option>
+              <option>Research</option>
+              <option>Prototype</option>
+            </select>
+          </div>
+          <div>
+            <label for="confidentiality">Confidentiality Level</label>
+            <select id="confidentiality">
+              <option>Public</option>
+              <option>Confidential</option>
+            </select>
+          </div>
+          <div>
+            <label for="city">City</label>
+            <input id="city" placeholder="Ankara, Istanbul, Izmir" />
+          </div>
+        </div>
+
+        <label for="description">Description</label>
+        <textarea id="description" rows="4" placeholder="Describe the collaboration opportunity..."></textarea>
+
+        <div class="actions">
+          <button onclick="savePost('Draft')">Save as Draft</button>
+          <button class="btn-secondary" onclick="savePost('Active')">Publish</button>
+          <button class="btn-muted" onclick="resetPostForm()">Clear</button>
+        </div>
+      </section>
+
+      <section id="postsSection" class="card">
+        <div class="section-title-row">
+          <h2>All Posts</h2>
+          <span id="postCount" class="badge neutral">0 posts</span>
+        </div>
+
+        <div class="filters">
+          <input id="cityFilter" placeholder="Search by city..." oninput="renderPosts()" />
+          <input id="domainFilter" placeholder="Filter by domain..." oninput="renderPosts()" />
+          <input id="expertiseFilter" placeholder="Filter by expertise..." oninput="renderPosts()" />
+          <select id="statusFilter" onchange="renderPosts()">
+            <option value="All">All statuses</option>
+            <option>Draft</option>
+            <option>Active</option>
+            <option>Meeting Scheduled</option>
+            <option>Partner Found</option>
+            <option>Expired</option>
+          </select>
+        </div>
+
+        <div id="postList" class="post-list"></div>
+      </section>
+
+      <section id="notificationsSection" class="card">
+        <div class="section-title-row">
+          <h2>Notifications</h2>
+          <button class="btn-muted small" onclick="clearNotifications()">Clear</button>
+        </div>
+        <ul id="notificationList" class="simple-list"></ul>
+      </section>
+
+      <section id="profileSection" class="card" hidden>
+        <h2>Profile Management</h2>
+        <div class="grid-2">
+          <div>
+            <label for="profileName">Full Name</label>
+            <input id="profileName" />
+          </div>
+          <div>
+            <label for="profileInstitution">Institution</label>
+            <input id="profileInstitution" />
+          </div>
+          <div>
+            <label for="profileExpertise">Area of Expertise</label>
+            <input id="profileExpertise" placeholder="AI, Cardiology, Biomedical..." />
+          </div>
+          <div>
+            <label for="profileCity">City</label>
+            <input id="profileCity" />
+          </div>
+        </div>
+        <p><b>Email:</b> <span id="profileEmail"></span></p>
+        <p><b>Role:</b> <span id="profileRole"></span></p>
+        <div class="actions">
+          <button onclick="saveProfile()">Save Changes</button>
+          <button class="btn-secondary" onclick="exportMyData()">Export My Data</button>
+          <button class="btn-danger" onclick="deleteAccount()">Delete Account</button>
+        </div>
+      </section>
+
+      <section id="adminSection" class="card" hidden>
+        <h2>Admin Panel</h2>
+        <p class="subtitle">Manage posts, review users, and monitor activity logs.</p>
+        <div class="admin-grid">
+          <div>
+            <h3>Registered Users</h3>
+            <div id="adminUsers"></div>
+          </div>
+          <div>
+            <h3>Activity Logs</h3>
+            <button class="btn-secondary small" onclick="exportLogs()">Export CSV</button>
+            <div id="adminLogs"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="meetingModal" class="modal" hidden>
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeMeetingModal()">×</button>
+      <h2>Request Meeting</h2>
+      <p id="ndaText" class="nda-box" hidden>
+        This post is marked as confidential. Please accept the NDA terms before sending a meeting request.
+        Do not share confidential project information outside the collaboration process.
+      </p>
+      <label id="ndaLabel" class="checkbox-row" hidden>
+        <input type="checkbox" id="ndaAccepted" /> I Agree to the NDA terms
+      </label>
+      <label for="meetingMessage">Message</label>
+      <textarea id="meetingMessage" rows="3" placeholder="Explain your interest and relevant experience..."></textarea>
+      <label for="meetingTime">Proposed Time Slot</label>
+      <input id="meetingTime" type="datetime-local" />
+      <button onclick="sendMeetingRequest()">Send Request</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
